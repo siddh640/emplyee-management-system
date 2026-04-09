@@ -1,0 +1,235 @@
+<%- include('partials/header', { role: role }) %>
+
+<div class="row mb-4 align-items-center animate-on-scroll slide-up visible">
+  <div class="col-md-12 mb-2">
+    <% if (user || org) { %>
+      <div class="alert alert-info" role="alert">
+        Welcome <strong><%= user %></strong> to <strong><%= org %></strong> dashboard.
+        <% if (role) { %>
+          <span class="fw-semibold">(Role: <%= role %>)</span>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+  <div class="col-md-6">
+    <h2 class="page-title mb-0"> Admin Dashboard</h2>
+    <p class="text-muted mt-1">Manage and overview your organization's workforce.</p>
+  </div>
+  <div class="col-md-6 text-md-end mt-3 mt-md-0">
+    <div class="stats-badge d-inline-block px-4 py-2 bg-white rounded-pill shadow-sm text-primary-custom fw-semibold">
+      <i class="bi bi-person-lines-fill me-2"></i> Total Employees: <%= employees.length %>
+    </div>
+  </div>
+</div>
+
+<% if (role === 'admin' && stats) { %>
+<div class="row mb-4 animate-on-scroll slide-up visible" style="animation-delay: 0.05s;">
+  <div class="col-12">
+    <h4 class="mb-3">Organization Statistics</h4>
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="card stats-card border-0 shadow-sm h-100">
+          <div class="card-body text-center">
+            <i class="bi bi-people-fill display-6 text-primary mb-2"></i>
+            <h3 class="h4 mb-1"><%= stats.totalEmployees %></h3>
+            <p class="text-muted small mb-0">Total Employees</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stats-card border-0 shadow-sm h-100">
+          <div class="card-body text-center">
+            <i class="bi bi-building display-6 text-success mb-2"></i>
+            <h3 class="h4 mb-1"><%= stats.totalDepartments %></h3>
+            <p class="text-muted small mb-0">Departments</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stats-card border-0 shadow-sm h-100">
+          <div class="card-body text-center">
+            <i class="bi bi-cash-stack display-6 text-warning mb-2"></i>
+            <h3 class="h4 mb-1">$<%= stats.avgSalary.toLocaleString() %></h3>
+            <p class="text-muted small mb-0">Avg Salary</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stats-card border-0 shadow-sm h-100">
+          <div class="card-body text-center">
+            <i class="bi bi-calendar-plus display-6 text-info mb-2"></i>
+            <h3 class="h4 mb-1"><%= stats.recentHires %></h3>
+            <p class="text-muted small mb-0">Recent Hires (30d)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4 animate-on-scroll slide-up visible" style="animation-delay: 0.1s;">
+  <div class="col-md-6">
+    <div class="card stats-card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-play-circle-fill display-6 text-success mb-2"></i>
+        <h3 class="h4 mb-1"><%= stats.activeCount %></h3>
+        <p class="text-muted small mb-0">Active Workers</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card stats-card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-clock-history display-6 text-warning mb-2"></i>
+        <h3 class="h4 mb-1"><%= stats.onBreakCount %></h3>
+        <p class="text-muted small mb-0">Workers On Break</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4 animate-on-scroll slide-up visible" style="animation-delay: 0.1s;">
+  <div class="col-12">
+    <h5 class="mb-3">Department Breakdown</h5>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row">
+          <% stats.deptStats.forEach(dept => { %>
+            <div class="col-md-4 mb-3">
+              <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                <span class="fw-medium"><%= dept.name %></span>
+                <span class="badge bg-primary rounded-pill"><%= dept.count %></span>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4 animate-on-scroll slide-up visible" style="animation-delay: 0.15s;">
+  <div class="col-12">
+    <h5 class="mb-3">Progress Snapshot</h5>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row gy-3">
+          <div class="col-md-3">
+            <div class="text-center p-3 rounded-4 bg-soft-primary">
+              <h3 class="h4 mb-1"><%= stats.avgProgress %>%</h3>
+              <p class="mb-0 text-muted small">Average Progress</p>
+            </div>
+          </div>
+          <% stats.progressLevels.forEach(level => {
+             const levelWidth = Math.min(Math.round((level.count / stats.totalEmployees) * 100), 100);
+             const progressBarClass = 'progress-bar bg-' + level.color;
+             const progressBarStyle = 'width: ' + levelWidth + '%;';
+          %>
+            <div class="col-md-3">
+              <div class="p-3 rounded-4 bg-light">
+                <span class="d-block fw-semibold"><%= level.label %></span>
+                <div class="progress rounded-pill mt-2" style="height: 10px;">
+                  <div class="<%= progressBarClass %>" role="progressbar" style=<%= progressBarStyle %> aria-valuenow="<%= level.count %>" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <small class="text-secondary"><%= level.count %> employee<%= level.count === 1 ? '' : 's' %></small>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<div class="card border-0 shadow-sm custom-card animate-on-scroll slide-up visible" style="animation-delay: 0.1s;">
+  <div class="card-body p-0">
+    <% if (employees.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table custom-table table-hover mb-0 align-middle">
+          <thead class="bg-light">
+            <tr>
+              <th scope="col" class="ps-4">Employee</th>
+              <th scope="col">Department</th>
+              <th scope="col">Job Title</th>
+              <th scope="col">Status</th>
+              <th scope="col">Progress</th>
+              <th scope="col">Join Date</th>
+              <th scope="col" class="text-center pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% employees.forEach(emp => { %>
+              <tr class="table-row-hover">
+                <td class="ps-4 py-3">
+                  <div class="d-flex align-items-center">
+                    <div class="avatar-circle me-3 bg-soft-primary text-primary-custom fw-bold d-flex justify-content-center align-items-center rounded-circle" style="width: 40px; height: 40px;">
+                      <%= emp.firstName.charAt(0).toUpperCase() %><%= emp.lastName.charAt(0).toUpperCase() %>
+                    </div>
+                    <div>
+                      <h6 class="mb-0 fw-semibold"><%= emp.firstName %> <%= emp.lastName %></h6>
+                      <small class="text-muted"><%= emp.email %></small>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3">
+                  <span class="badge bg-soft-info text-info-custom rounded-pill px-3 py-2 fw-medium">
+                    <%= emp.department %>
+                  </span>
+                </td>
+                <td class="py-3 text-secondary"><%= emp.jobTitle %></td>
+                <td class="py-3">
+                  <% 
+                    const status = emp.currentSession && emp.currentSession.status ? emp.currentSession.status : 'Off Duty';
+                    const statusStyle = status === 'Working' ? 'success' : status === 'On Break' ? 'warning' : 'secondary';
+                    const statusBadgeClass = 'badge bg-soft-' + statusStyle + ' text-' + statusStyle + ' rounded-pill px-3 py-2 fw-semibold';
+                  %>
+                  <span class="<%= statusBadgeClass %>"><%= status %></span>
+                </td>
+                <td class="py-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1 rounded-pill" style="height: 10px;">
+                      <div class="progress-bar bg-primary-custom" role="progressbar" style="width:<%= Math.min(Math.max(emp.progress || 0, 0), 100) %>%" aria-valuenow="<%= emp.progress || 0 %>" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="fs-7 fw-semibold text-secondary"><%= emp.progress || 0 %>%</span>
+                  </div>
+                </td>
+                <td class="py-3 text-secondary"><%= new Date(emp.dateOfJoining).toLocaleDateString() %></td>
+                <td class="py-3 text-center pe-4">
+                  <div class="btn-group action-buttons shadow-sm rounded-pill" role="group">
+                    <a href="/employees/<%= emp._id %>" class="btn btn-sm btn-light text-primary" data-bs-toggle="tooltip" title="View Details">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <% if (role === 'admin') { %>
+                    <a href="/employees/edit/<%= emp._id %>" class="btn btn-sm btn-light text-warning" data-bs-toggle="tooltip" title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="/employees/delete/<%= emp._id %>" method="POST" class="d-inline m-0 p-0 shadow-none border-0" onsubmit="return confirm('Are you sure you want to remove this employee?');">
+                      <button type="submit" class="btn btn-sm btn-light text-danger rounded-end-pill" data-bs-toggle="tooltip" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="text-center py-5 empty-state">
+        <div class="empty-state-icon mb-3">
+          <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+        </div>
+        <h4 class="fw-semibold text-secondary">No Employees Found</h4>
+        <p class="text-muted mb-4">Your dashboard looks a bit empty. Start by adding team members.</p>
+        <a href="/employees/add" class="btn btn-primary btn-lg custom-btn-primary rounded-pill px-4 shadow-sm">
+          <i class="bi bi-person-plus me-2"></i>Add First Employee
+        </a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

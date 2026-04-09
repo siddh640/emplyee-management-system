@@ -1,0 +1,144 @@
+<%- include('partials/header', { role: role }) %>
+
+<div class="row justify-content-center animate-on-scroll slide-up visible">
+  <div class="col-lg-8">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="page-title mb-0">Edit Employee</h2>
+      <a href="/employees?role=<%= role %>" class="btn btn-outline-secondary btn-sm back-btn rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm custom-card form-card">
+      <div class="card-body p-4 p-md-5">
+        <form action="/employees/edit/<%= employee._id %>?role=<%= role %>" method="POST" class="needs-validation custom-form" novalidate>
+          
+          <h5 class="form-section-title mb-4 pb-2 border-bottom">Personal Information</h5>
+          <div class="row g-4 mb-5">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control form-control-lg" id="firstName" name="firstName" value="<%= employee.firstName %>" required>
+                <label for="firstName">First Name</label>
+                <div class="invalid-feedback">Please provide a first name.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control form-control-lg" id="lastName" name="lastName" value="<%= employee.lastName %>" required>
+                <label for="lastName">Last Name</label>
+                <div class="invalid-feedback">Please provide a last name.</div>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <div class="form-floating">
+                <input type="email" class="form-control form-control-lg" id="email" name="email" value="<%= employee.email %>" required>
+                <label for="email">Email Address</label>
+                <div class="invalid-feedback">Please provide a valid email.</div>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="form-section-title mb-4 pb-2 border-bottom">Employment Details</h5>
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="text" class="form-control form-control-lg" id="jobTitle" name="jobTitle" value="<%= employee.jobTitle %>" required>
+                <label for="jobTitle">Job Title</label>
+                <div class="invalid-feedback">Please provide a job title.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select class="form-select form-select-lg" id="department" name="department" aria-label="Department" required>
+                  <option value="Engineering" <%= employee.department === 'Engineering' ? 'selected' : '' %>>Engineering</option>
+                  <option value="Human Resources" <%= employee.department === 'Human Resources' ? 'selected' : '' %>>Human Resources</option>
+                  <option value="Marketing" <%= employee.department === 'Marketing' ? 'selected' : '' %>>Marketing</option>
+                  <option value="Sales" <%= employee.department === 'Sales' ? 'selected' : '' %>>Sales</option>
+                  <option value="Finance" <%= employee.department === 'Finance' ? 'selected' : '' %>>Finance</option>
+                  <option value="Operations" <%= employee.department === 'Operations' ? 'selected' : '' %>>Operations</option>
+                  <option value="Management" <%= employee.department === 'Management' ? 'selected' : '' %>>Management</option>
+                </select>
+                <label for="department">Department</label>
+                <div class="invalid-feedback">Please select a department.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="number" class="form-control form-control-lg" id="salary" name="salary" value="<%= employee.salary %>" min="0" required>
+                <label for="salary">Salary ($)</label>
+                <div class="invalid-feedback">Please provide a valid salary amount.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <% 
+                  // Format date for the input field (YYYY-MM-DD)
+                  const dateObj = new Date(employee.dateOfJoining);
+                  const formattedDate = dateObj.toISOString().split('T')[0];
+                  const formatDateTimeLocal = (value) => value ? new Date(value).toISOString().slice(0,16) : '';
+                %>
+                <input type="date" class="form-control form-control-lg" id="dateOfJoining" name="dateOfJoining" value="<%= formattedDate %>" required>
+                <label for="dateOfJoining">Date of Joining</label>
+                <div class="invalid-feedback">Please provide the joining date.</div>
+              </div>
+            </div>
+          </div>
+
+          <h5 class="form-section-title mb-4 pb-2 border-bottom">Progress & Tracking</h5>
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="number" class="form-control form-control-lg" id="progress" name="progress" value="<%= employee.progress || 0 %>" min="0" max="100">
+                <label for="progress">Progress (%)</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="datetime-local" class="form-control form-control-lg" id="timeIn" name="timeIn" value="<%= formatDateTimeLocal(employee.timeIn) %>">
+                <label for="timeIn">Time In</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="datetime-local" class="form-control form-control-lg" id="timeOut" name="timeOut" value="<%= formatDateTimeLocal(employee.timeOut) %>">
+                <label for="timeOut">Time Out</label>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <div class="form-floating">
+                <textarea class="form-control form-control-lg" id="progressNotes" name="progressNotes" placeholder="Progress notes" style="height: 100px"><%= employee.progressNotes || '' %></textarea>
+                <label for="progressNotes">Progress Notes</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-5 pt-3 border-top">
+            <a href="/employees" class="btn btn-light btn-lg px-4 me-md-2 rounded-pill">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg custom-btn-primary px-5 rounded-pill shadow-sm">Update Employee</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Form validation script
+  (function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms)
+      .forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          if (!form.checkValidity()) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+          form.classList.add('was-validated')
+        }, false)
+      })
+  })()
+</script>
+
+<%- include('partials/footer') %>

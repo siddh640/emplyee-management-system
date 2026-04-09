@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+
+<div class="row justify-content-center mt-5">
+  <div class="col-md-8">
+    <div class="text-center mb-4">
+      <h1 class="h2">Welcome, <%= user %></h1>
+      <p class="text-muted">Choose your access type for <strong><%= org %></strong></p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100 border-primary">
+          <div class="card-body text-center">
+            <i class="bi bi-shield-lock display-4 text-primary"></i>
+            <h3 class="h5 mt-3">Admin / Manager</h3>
+            <p class="text-muted">Manage employees, add/edit/delete records and watch organization stats.</p>
+            <a href="/employees?user=<%= encodeURIComponent(user) %>&org=<%= encodeURIComponent(org) %>&role=admin" class="btn btn-primary">Continue as Admin</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm h-100 border-success">
+          <div class="card-body text-center">
+            <i class="bi bi-person-circle display-4 text-success"></i>
+            <h3 class="h5 mt-3">Employee</h3>
+            <p class="text-muted">View your information and explore your personal profile with limited access.</p>
+            <a href="/employees?user=<%= encodeURIComponent(user) %>&org=<%= encodeURIComponent(org) %>&role=employee" class="btn btn-success">Continue as Employee</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="/" class="text-decoration-none">&larr; Back to login</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

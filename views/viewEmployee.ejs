@@ -1,0 +1,242 @@
+<%- include('partials/header', { role: role }) %>
+
+<div class="row justify-content-center animate-on-scroll slide-up visible">
+  <div class="col-lg-8">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="page-title mb-0">Employee Profile</h2>
+      <a href="/employees?role=<%= role %>" class="btn btn-outline-secondary btn-sm back-btn rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+
+    <div class="card border-0 shadow custom-card profile-card overflow-hidden">
+      <!-- Profile Header Background -->
+      <div class="profile-header-bg bg-primary-custom" style="height: 120px;"></div>
+      
+      <div class="card-body px-4 px-md-5 pb-5 position-relative">
+        
+        <!-- Avatar overlapping header -->
+        <div class="d-flex flex-column flex-sm-row align-items-sm-end mb-4 profile-avatar-section" style="margin-top: -60px;">
+          <div class="avatar-circle-large bg-white text-primary-custom fw-bold d-flex justify-content-center align-items-center rounded-circle border border-4 border-white shadow-sm" style="width: 120px; height: 120px; font-size: 2.5rem; z-index: 1;">
+            <%= employee.firstName.charAt(0).toUpperCase() %><%= employee.lastName.charAt(0).toUpperCase() %>
+          </div>
+          
+          <div class="ms-sm-4 mt-3 mt-sm-0 flex-grow-1">
+            <h3 class="fw-bold mb-1"><%= employee.firstName %> <%= employee.lastName %></h3>
+            <p class="text-secondary mb-0"><i class="bi bi-briefcase me-2"></i><%= employee.jobTitle %> &bull; <%= employee.department %></p>
+          </div>
+          
+          <div class="mt-3 mt-sm-0 ms-sm-auto d-flex gap-2 z-index-1">
+            <a href="/employees/edit/<%= employee._id %>" class="btn btn-outline-primary rounded-pill px-4">
+              <i class="bi bi-pencil me-1"></i> Edit
+            </a>
+          </div>
+        </div>
+
+        <hr class="mb-4 text-muted opacity-25">
+
+        <!-- Profile Details -->
+        <div class="row g-4">
+          <!-- Contact Info -->
+          <div class="col-md-6">
+            <div class="p-4 bg-light rounded-4 h-100 info-box">
+              <h5 class="fw-semibold mb-4 text-dark d-flex align-items-center">
+                <i class="bi bi-person-badge text-primary-custom me-2" style="font-size: 1.2rem;"></i> 
+                Contact Information
+              </h5>
+              
+              <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Email Address</span>
+                <span class="fs-6 fw-medium d-flex align-items-center">
+                  <i class="bi bi-envelope text-secondary me-2"></i>
+                  <a href="mailto:<%= employee.email %>" class="text-decoration-none text-dark"><%= employee.email %></a>
+                </span>
+              </div>
+              
+              <div>
+                <span class="text-muted small d-block mb-1">Employee ID</span>
+                <span class="fs-6 fw-medium text-secondary" style="font-family: monospace;">
+                  #<%= employee._id.toString().substring(0, 8) %>...
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Employment Info -->
+          <div class="col-md-6">
+            <div class="p-4 bg-light rounded-4 h-100 info-box">
+              <h5 class="fw-semibold mb-4 text-dark d-flex align-items-center">
+                <i class="bi bi-building text-primary-custom me-2" style="font-size: 1.2rem;"></i> 
+                Employment Details
+              </h5>
+              
+              <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Department</span>
+                <span class="badge bg-soft-info text-info-custom rounded-pill px-3 py-2 fw-medium fs-6">
+                  <%= employee.department %>
+                </span>
+              </div>
+              
+              <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Date of Joining</span>
+                <span class="fs-6 fw-medium d-flex align-items-center">
+                  <i class="bi bi-calendar-event text-secondary me-2"></i>
+                  <%= new Date(employee.dateOfJoining).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                </span>
+              </div>
+              
+              <div>
+                <span class="text-muted small d-block mb-1">Salary</span>
+                <span class="fs-5 fw-bold text-success">
+                  $<%= employee.salary.toLocaleString() %>
+                </span>
+                <span class="text-muted small">/ year</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <% 
+          const current = employee.currentSession || {
+            status: 'Off Duty',
+            checkIn: null,
+            checkOut: null,
+            breakStart: null,
+            breaks: [],
+            totalBreakMinutes: 0
+          };
+          const checkIn = current.checkIn ? new Date(current.checkIn) : null;
+          const checkOut = current.checkOut ? new Date(current.checkOut) : null;
+          const formatTime = (dt) => dt ? dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Not recorded';
+          const formatDate = (dt) => dt ? dt.toLocaleDateString('en-US') : 'Not recorded';
+          const statusBadge = current.status === 'Working' ? 'success' : current.status === 'On Break' ? 'warning' : 'secondary';
+          const activeBreakMinutes = current.status === 'On Break' && current.breakStart ? Math.round((new Date() - new Date(current.breakStart)) / 60000) : 0;
+          const totalBreakMinutes = Number(current.totalBreakMinutes || 0) + activeBreakMinutes;
+          const durationMinutes = checkIn ? Math.max(0, Math.round(((current.status === 'On Break' ? new Date() : (checkOut || new Date())) - checkIn) / 60000) - totalBreakMinutes) : null;
+          const durationText = durationMinutes !== null ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m` : 'Pending';
+          const history = Array.isArray(employee.attendanceLog) ? employee.attendanceLog.slice(-3).reverse() : [];
+        %>
+
+        <div class="row g-4 mt-4">
+          <div class="col-md-6">
+            <div class="p-4 bg-light rounded-4 h-100 info-box">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-semibold mb-0 text-dark">Progress Report</h5>
+                <span class="badge bg-soft-success text-success-custom rounded-pill px-3 py-2"><%= employee.progress || 0 %>%</span>
+              </div>
+              <div class="progress rounded-pill mb-3" style="height: 14px;">
+                <div class="progress-bar bg-primary-custom" role="progressbar" style="width: <%= Math.min(Math.max(employee.progress || 0, 0), 100) %>%" aria-valuenow="<%= employee.progress || 0 %>" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <p class="text-secondary small mb-0"><%= employee.progressNotes || 'No progress notes have been added yet.' %></p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-4 bg-light rounded-4 h-100 info-box">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-semibold mb-0 text-dark">Attendance & Breaks</h5>
+                <span class="badge bg-<%= statusBadge %> text-white rounded-pill px-3 py-2"><%= current.status %></span>
+              </div>
+              <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Check In</span>
+                <span class="fs-6 fw-medium text-secondary"><%= formatTime(checkIn) %></span>
+              </div>
+              <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Latest Break</span>
+                <span class="fs-6 fw-medium text-secondary"><%= current.breakStart ? formatTime(current.breakStart) + ' until now' : (current.breaks.length ? current.breaks[current.breaks.length - 1].minutes + 'm' : 'No break') %></span>
+              </div>
+              <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Total Break</span>
+                <span class="fs-6 fw-medium text-secondary"><%= totalBreakMinutes %>m</span>
+              </div>
+              <div>
+                <span class="text-muted small d-block mb-1">Worked Duration</span>
+                <span class="fs-6 fw-semibold text-dark"><%= durationText %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row gap-3 align-items-center justify-content-center mt-4">
+          <% if (current.status === 'Off Duty' || current.status === 'Checked Out') { %>
+            <form action="/employees/<%= employee._id %>/check-in?role=<%= role %>" method="POST" class="m-0">
+              <button type="submit" class="btn btn-primary rounded-pill px-4">Check In</button>
+            </form>
+          <% } %>
+          <% if (current.status === 'Working') { %>
+            <form action="/employees/<%= employee._id %>/start-break?role=<%= role %>" method="POST" class="m-0">
+              <button type="submit" class="btn btn-outline-warning rounded-pill px-4">Start Break</button>
+            </form>
+            <form action="/employees/<%= employee._id %>/check-out?role=<%= role %>" method="POST" class="m-0">
+              <button type="submit" class="btn btn-outline-primary rounded-pill px-4">Check Out</button>
+            </form>
+          <% } %>
+          <% if (current.status === 'On Break') { %>
+            <form action="/employees/<%= employee._id %>/end-break?role=<%= role %>" method="POST" class="m-0">
+              <button type="submit" class="btn btn-warning rounded-pill px-4">End Break</button>
+            </form>
+            <form action="/employees/<%= employee._id %>/check-out?role=<%= role %>" method="POST" class="m-0">
+              <button type="submit" class="btn btn-outline-primary rounded-pill px-4">Check Out</button>
+            </form>
+          <% } %>
+        </div>
+
+        <div class="row g-4 mt-4">
+          <div class="col-md-8">
+            <div class="card border-0 shadow-sm p-4 rounded-4">
+              <h5 class="mb-3">Submit Progress Update</h5>
+              <form action="/employees/<%= employee._id %>/progress?role=<%= role %>" method="POST" class="row g-3">
+                <div class="col-md-4">
+                  <div class="form-floating">
+                    <input type="number" class="form-control form-control-lg" id="progress" name="progress" value="<%= employee.progress || 0 %>" min="0" max="100">
+                    <label for="progress">Progress (%)</label>
+                  </div>
+                </div>
+                <div class="col-md-8">
+                  <div class="form-floating">
+                    <textarea class="form-control form-control-lg" id="progressNotes" name="progressNotes" placeholder="Update your work progress" style="height: 100px"><%= employee.progressNotes || '' %></textarea>
+                    <label for="progressNotes">Progress Notes</label>
+                  </div>
+                </div>
+                <div class="col-12 text-end">
+                  <button type="submit" class="btn btn-primary rounded-pill px-5">Submit Update</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+              <h5 class="mb-3">Recent Attendance</h5>
+              <% if (history.length > 0) { %>
+                <ul class="list-unstyled mb-0">
+                  <% history.forEach(entry => { %>
+                    <li class="mb-3 pb-2 border-bottom">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold"><%= formatDate(new Date(entry.date)) %></span>
+                        <span class="badge bg-soft-secondary text-secondary rounded-pill px-2"><%= entry.totalWorkMinutes %>m</span>
+                      </div>
+                      <small class="text-muted">Breaks: <%= entry.totalBreakMinutes %>m</small>
+                    </li>
+                  <% }) %>
+                </ul>
+              <% } else { %>
+                <p class="text-muted mb-0">No attendance records yet.</p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 text-center">
+          <form action="/employees/delete/<%= employee._id %>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to completely remove this employee record? This action cannot be undone.');">
+            <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+              <i class="bi bi-trash me-2"></i>Delete Record
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

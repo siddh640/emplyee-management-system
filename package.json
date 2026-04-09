@@ -1,0 +1,37 @@
+{
+  "name": "employee-management-system",
+  "version": "1.0.0",
+  "description": "The Employee Management System is a web-based application developed using Node.js, Express.js, MongoDB, and EJS that helps organizations efficiently manage employee information in a centralized digital system. The main goal of this system is to simplify the process of storing, updating, retrieving, and deleting employee records while reducing manual paperwork and improving data organization.",
+  "keywords": [
+    "nodejs",
+    "employee",
+    "management",
+    "system"
+  ],
+  "homepage": "https://github.com/siddh640/emplyee-management-system#readme",
+  "bugs": {
+    "url": "https://github.com/siddh640/emplyee-management-system/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/siddh640/emplyee-management-system.git"
+  },
+  "license": "ISC",
+  "author": "Siddharth Singh",
+  "type": "commonjs",
+  "main": "index.js",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
+    "mongoose": "^9.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

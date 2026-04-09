@@ -1,0 +1,128 @@
+body {
+  background: #eef2f7;
+  color: #2c3e50;
+  font-family: 'Inter', sans-serif;
+}
+
+.main-container {
+  padding-bottom: 3rem;
+}
+
+.custom-navbar {
+  background: linear-gradient(135deg, #1c3b6a 0%, #275b9a 100%);
+}
+
+.navbar-brand, .nav-link, .custom-btn-light {
+  color: #f8f9fa !important;
+}
+
+.custom-card {
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.custom-table thead th {
+  border-bottom: none;
+  color: #47526c;
+}
+
+.table-row-hover:hover {
+  background: rgba(39, 91, 154, 0.06);
+}
+
+.avatar-circle, .avatar-circle-large {
+  background: #e9efff;
+  color: #1d3f7b;
+}
+
+.bg-primary-custom {
+  background: #244d95 !important;
+}
+
+.text-primary-custom {
+  color: #244d95 !important;
+}
+
+.bg-soft-primary {
+  background: rgba(36, 77, 149, 0.1) !important;
+}
+
+.bg-soft-info {
+  background: rgba(17, 116, 179, 0.12) !important;
+}
+
+.bg-soft-success {
+  background: rgba(25, 135, 84, 0.12) !important;
+}
+
+.bg-soft-warning {
+  background: rgba(255, 193, 7, 0.12) !important;
+}
+
+.bg-soft-secondary {
+  background: rgba(108, 117, 125, 0.12) !important;
+}
+
+.stats-card {
+  border-radius: 22px;
+}
+
+.info-box {
+  border-radius: 24px;
+}
+
+.custom-btn-primary {
+  background: #244d95;
+  border-color: #244d95;
+}
+
+.custom-btn-primary:hover {
+  background: #1b3b74;
+  border-color: #1b3b74;
+}
+
+.btn-outline-primary {
+  color: #244d95;
+  border-color: #244d95;
+}
+
+.btn-outline-primary:hover {
+  background: rgba(36,77,149,0.08);
+}
+
+.progress {
+  background: rgba(36,77,149,0.12);
+}
+
+.progress-bar.bg-primary-custom {
+  background: #244d95;
+}
+
+.form-section-title {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #536178;
+}
+
+.empty-state {
+  padding: 3rem 1.5rem;
+}
+
+.empty-state-icon {
+  color: #7a8aad;
+}
+
+.stats-badge {
+  letter-spacing: 0.01em;
+}
+
+footer {
+  padding: 2rem 0;
+  color: #6c7a92;
+}
+
+@media (max-width: 767px) {
+  .custom-navbar .navbar-nav {
+    margin-top: 1rem;
+  }
+}

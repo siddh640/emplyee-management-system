@@ -1,0 +1,563 @@
+<%- include('partials/header', { role: role }) %>
+
+<style>
+  .org-dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 50px 30px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+  }
+  
+  .org-dashboard-header h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+  }
+  
+  .org-dashboard-header p {
+    font-size: 1.15rem;
+    opacity: 0.95;
+    margin: 0;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+
+  .metric-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-top: 5px solid #667eea;
+    transition: all 0.3s ease;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .metric-card.admin-metric {
+    border-top-color: #ff6b6b;
+  }
+
+  .metric-card.employee-metric {
+    border-top-color: #4ecdc4;
+  }
+
+  .metric-card.progress-metric {
+    border-top-color: #ffd93d;
+  }
+
+  .metric-value {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    line-height: 1;
+  }
+
+  .metric-card.admin-metric .metric-value {
+    color: #ff6b6b;
+  }
+
+  .metric-card.employee-metric .metric-value {
+    color: #4ecdc4;
+  }
+
+  .metric-card.progress-metric .metric-value {
+    color: #ffd93d;
+  }
+
+  .metric-label {
+    font-size: 0.95rem;
+    color: #999;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: #f0f0f0;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .role-distribution {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    margin-bottom: 40px;
+  }
+
+  .role-distribution h3 {
+    margin: 0 0 30px 0;
+    color: #333;
+    font-weight: 700;
+    font-size: 1.4rem;
+  }
+
+  .role-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .role-card {
+    background: #f8f9fc;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    border: 2px solid #e8e8f0;
+    transition: all 0.3s ease;
+  }
+
+  .role-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+  }
+
+  .role-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+  }
+
+  .role-count {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 15px 0;
+    line-height: 1;
+  }
+
+  .role-card.admin-role .role-count {
+    color: #ff6b6b;
+  }
+
+  .role-card.employee-role .role-count {
+    color: #4ecdc4;
+  }
+
+  .role-name {
+    font-weight: 700;
+    color: #666;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+
+  .role-percentage {
+    color: #999;
+    font-size: 0.95rem;
+  }
+
+  .departments-section {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    margin-bottom: 40px;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 20px;
+  }
+
+  .section-header h3 {
+    margin: 0;
+    color: #333;
+    font-weight: 700;
+    font-size: 1.4rem;
+  }
+
+  .add-task-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 0.95rem;
+  }
+
+  .add-task-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  }
+
+  .task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .task-item {
+    background: #f8f9fc;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border-left: 5px solid #667eea;
+    transition: all 0.3s ease;
+  }
+
+  .task-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .task-item.critical-priority {
+    border-left-color: #c92a2a;
+    background: #ffe0e0;
+  }
+
+  .task-item.high-priority {
+    border-left-color: #ff6b6b;
+    background: #fff5f5;
+  }
+
+  .task-item.medium-priority {
+    border-left-color: #ffd93d;
+    background: #fffbf0;
+  }
+
+  .task-item.low-priority {
+    border-left-color: #4ecdc4;
+    background: #f0fffe;
+  }
+
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    gap: 15px;
+  }
+
+  .task-title {
+    font-weight: 700;
+    color: #333;
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .priority-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .priority-critical {
+    background: #ffe0e0;
+    color: #c92a2a;
+  }
+
+  .priority-high {
+    background: #ffe0e0;
+    color: #ff6b6b;
+  }
+
+  .priority-medium {
+    background: #fff5e0;
+    color: #f39c12;
+  }
+
+  .priority-low {
+    background: #e0f5f4;
+    color: #4ecdc4;
+  }
+
+  .task-description {
+    color: #666;
+    margin: 8px 0;
+    font-size: 0.95rem;
+  }
+
+  .task-progress {
+    margin: 12px 0;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .progress-bar-container {
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width 0.3s ease;
+  }
+
+  .task-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    font-size: 0.9rem;
+    color: #999;
+  }
+
+  .status-badge {
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .status-pending {
+    background: #e8f4f8;
+    color: #0277bd;
+  }
+
+  .status-inprogress {
+    background: #fff5e0;
+    color: #f39c12;
+  }
+
+  .status-completed {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .status-onhold {
+    background: #fce4ec;
+    color: #c2185b;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+
+  .empty-icon {
+    font-size: 4rem;
+    opacity: 0.5;
+    margin-bottom: 20px;
+  }
+
+  .empty-state h4 {
+    color: #666;
+    margin-top: 0;
+  }
+
+  .department-header {
+    font-weight: 700;
+    color: #333;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+  }
+
+  .department-tasks-count {
+    color: #999;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .org-dashboard-header {
+      padding: 30px 20px;
+    }
+
+    .org-dashboard-header h1 {
+      font-size: 2rem;
+    }
+
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+  }
+</style>
+
+<div class="org-dashboard-header">
+  <h1>🏢 Organization Dashboard</h1>
+  <p>Monitor overall performance, manage roles, and assign department objectives</p>
+</div>
+
+<!-- Key Metrics Section -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-value"><%= totalEmployees %></div>
+    <p class="metric-label">Total Employees</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 100%;"></div>
+    </div>
+  </div>
+
+  <div class="metric-card admin-metric">
+    <div class="metric-value"><%= adminCount %></div>
+    <p class="metric-label">Administrators</p>
+    <% const adminPercent = totalEmployees > 0 ? (adminCount / totalEmployees * 100) : 0; %>
+    <div class="progress-bar">
+      <div class="progress-fill" style="background: linear-gradient(90deg, #ff6b6b, #ff8787); width:<%= adminPercent %>%"></div>
+    </div>
+  </div>
+
+  <div class="metric-card employee-metric">
+    <div class="metric-value"><%= employeeCount %></div>
+    <p class="metric-label">Regular Employees</p>
+    <% const empPercent = totalEmployees > 0 ? (employeeCount / totalEmployees * 100) : 0; %>
+    <div class="progress-bar">
+      <div class="progress-fill" style="background: linear-gradient(90deg, #4ecdc4, #45b7aa); width:<%= empPercent %>%"></div>
+    </div>
+  </div>
+
+  <div class="metric-card progress-metric">
+    <div class="metric-value"><%= Math.round(overallProgress) %>%</div>
+    <p class="metric-label">Overall Progress</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="background: linear-gradient(90deg, #ffd93d, #ffab35); width:<%= overallProgress %>%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Role Distribution Section -->
+<div class="role-distribution">
+  <h3><i class="bi bi-people-fill me-2"></i>Role Distribution</h3>
+  <div class="role-cards">
+    <div class="role-card admin-role">
+      <div class="role-icon">👨‍💼</div>
+      <div class="role-name">Administrators</div>
+      <div class="role-count"><%= adminCount %></div>
+      <% const adminRolePct = totalEmployees > 0 ? Math.round((adminCount / totalEmployees * 100)) : 0; %>
+      <div class="role-percentage"><%= adminRolePct %>% of workforce</div>
+    </div>
+    <div class="role-card employee-role">
+      <div class="role-icon">👨‍💻</div>
+      <div class="role-name">Employees</div>
+      <div class="role-count"><%= employeeCount %></div>
+      <% const empRolePct = totalEmployees > 0 ? Math.round((employeeCount / totalEmployees * 100)) : 0; %>
+      <div class="role-percentage"><%= empRolePct %>% of workforce</div>
+    </div>
+  </div>
+</div>
+
+<!-- Department Objectives Section -->
+<div class="departments-section">
+  <div class="section-header">
+    <h3><i class="bi bi-calendar-check me-2"></i>Department Objectives</h3>
+    <% if (role === 'admin') { %>
+      <a href="/dashboard/add-task" class="add-task-btn">
+        <i class="bi bi-plus-circle me-2"></i>Create New Objective
+      </a>
+    <% } %>
+  </div>
+
+  <% if (departmentTasks && Object.keys(departmentTasks).length > 0) { %>
+    <% Object.entries(departmentTasks).forEach(([dept, tasks]) => { %>
+      <div style="margin-bottom: 35px;">
+        <div class="department-header">
+          <i class="bi bi-folder me-2"></i><%= dept %>
+          <span class="department-tasks-count" style="float: right;"><%= tasks.length %> task<%= tasks.length !== 1 ? 's' : '' %></span>
+        </div>
+
+        <% if (tasks.length > 0) { %>
+          <ul class="task-list">
+            <% tasks.forEach(task => { %>
+              <li class="task-item <%= task.priority.toLowerCase() %>-priority">
+                <div class="task-header">
+                  <h4 class="task-title"><%= task.title %></h4>
+                  <span class="priority-badge priority-<%= task.priority.toLowerCase() %>"><%= task.priority %></span>
+                </div>
+
+                <% if (task.description) { %>
+                  <p class="task-description"><%= task.description %></p>
+                <% } %>
+
+                <div class="task-progress">
+                  <div class="progress-label">
+                    <span>Progress</span>
+                    <span><strong><%= task.currentProgress || 0 %>%</strong></span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar-fill" style="width:<%= Math.min(Math.max(task.currentProgress || 0, 0), 100) %>%"></div>
+                  </div>
+                </div>
+
+                <div class="task-footer">
+                  <span class="status-badge status-<%= task.status.toLowerCase().replace(' ', '') %>">
+                    <%= task.status %>
+                  </span>
+                  <span>📅 Due: <%= new Date(task.dueDate).toLocaleDateString() %></span>
+                  <% if (role === 'admin') { %>
+                    <a href="/dashboard/edit-task/<%= task._id %>" style="color: #667eea; text-decoration: none; font-weight: 600;">
+                      <i class="bi bi-pencil-square"></i> Edit
+                    </a>
+                  <% } %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <div class="empty-state">
+            <p style="opacity: 0.7;">No objectives assigned yet</p>
+            <% if (role === 'admin') { %>
+              <a href="/dashboard/add-task/<%= dept.replace(/\s+/g, '-') %>" class="add-task-btn" style="margin-top: 15px;">
+                <i class="bi bi-plus-circle me-2"></i>Create Objective
+              </a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h4>No Objectives Created</h4>
+      <p>Start by creating department objectives to guide team performance</p>
+      <% if (role === 'admin') { %>
+        <a href="/dashboard/add-task" class="add-task-btn" style="margin-top: 15px;">
+          <i class="bi bi-plus-circle me-2"></i>Create First Objective
+        </a>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
